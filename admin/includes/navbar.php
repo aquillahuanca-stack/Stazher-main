@@ -26,7 +26,7 @@ try {
         <li class="<?php echo basename($_SERVER['PHP_SELF']) === 'home.php' ? 'active' : ''; ?>"><a href="home.php"><i class="fa fa-home"></i><span>Inicio</span></a></li>
         <li class="<?php echo in_array(basename($_SERVER['PHP_SELF']), array('employee.php', 'employee_detail.php', 'hours.php')) ? 'active' : ''; ?>"><a href="employee.php"><i class="fa fa-users"></i><span>Pasantes</span></a></li>
         <li class="<?php echo basename($_SERVER['PHP_SELF']) === 'attendance.php' ? 'active' : ''; ?>"><a href="attendance.php"><i class="fa fa-calendar-check-o"></i><span>Asistencia</span></a></li>
-        <li class="dropdown reports-dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-bar-chart"></i><span>Reportes</span><i class="fa fa-angle-down nav-caret"></i></a><ul class="dropdown-menu"><li><a href="employee_print.php" target="_blank" rel="noopener">Lista de pasantes</a></li><li><a href="attendance_print.php" target="_blank" rel="noopener">Reporte de asistencia</a></li></ul></li>
+        <li class="dropdown reports-dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-bar-chart"></i><span>Reportes</span><i class="fa fa-angle-down nav-caret"></i></a><ul class="dropdown-menu reports-menu reports-menu-formal"><li class="reports-menu-title">REPORTES</li><li><a href="reports.php">Centro de Reportes</a></li><li class="divider"></li><li><a href="attendance_print.php?from=<?php echo date('Y-m-d'); ?>" target="_blank" rel="noopener">Asistencia de hoy</a></li><li><a href="attendance_print.php?from=<?php echo date('Y-m-01'); ?>&amp;to=<?php echo date('Y-m-d'); ?>" target="_blank" rel="noopener">Asistencia mensual</a></li><li><a href="employee_print.php" target="_blank" rel="noopener">Pasantes y horas acumuladas</a></li><li><a href="attendance_pending_print.php" target="_blank" rel="noopener">Marcaciones pendientes de salida</a></li></ul></li>
         <li class="dropdown"><a href="#" class="dropdown-toggle" data-toggle="dropdown"><i class="fa fa-cog"></i><span>Configuración</span><i class="fa fa-angle-down nav-caret"></i></a><ul class="dropdown-menu"><li><a href="schedule.php">Horarios</a></li><li><a href="position.php">Áreas de trabajo</a></li><li><a href="area.php">Unidades organizacionales</a></li><li><a href="institution.php">Instituciones</a></li><li><a href="career.php">Carreras</a></li><li><a href="modality.php">Modalidades</a></li><li class="divider"></li><li><a href="audit.php"><i class="fa fa-shield"></i> Auditoría</a></li><li><a href="system_logs.php"><i class="fa fa-list-alt"></i> Logs del sistema</a></li></ul></li>
       </ul>
       <a class="admin-marking-link" href="../index.php" title="Abrir página de marcación" onclick="window.location.replace(this.href); return false;">
@@ -381,6 +381,20 @@ try {
     .user-action-buttons .btn i {
       font-size: 12px;
     }
+    .reports-menu { min-width: 265px; padding: 7px 0; }
+    .reports-menu .reports-menu-title { padding: 7px 15px 5px; color: #8395a8; font-size: 10px; font-weight: 800; letter-spacing: .7px; }
+    .reports-menu > li > a { display: flex; align-items: center; gap: 10px; padding: 10px 14px; white-space: normal; }
+    .reports-menu > li > a > i { width: 25px; color: #1e5b9f; font-size: 17px; text-align: center; }
+    .reports-menu > li > a > span { display: flex; flex-direction: column; gap: 2px; }
+    .reports-menu > li > a b { color: #21466f; font-size: 12px; }
+    .reports-menu > li > a small { color: #778ba0; font-size: 10px; }
+    .reports-menu > li > a:hover, .reports-menu > li > a:focus { background: #edf5fc; }
+    .reports-menu > li > a:hover b, .reports-menu > li > a:focus b { color: #174f88; }
+    .reports-menu > li > a.reports-center-link { background: linear-gradient(110deg, #edf5fc, #f7fbff); }
+    .reports-menu > li > a.reports-center-link > i { color: #d29b11; }
+    .reports-menu-formal { min-width: 250px; padding: 6px 0; }
+    .reports-menu-formal > li > a { display: block; padding: 9px 15px; color: #284a6c; font-size: 12px; font-weight: 600; }
+    .reports-menu-formal > li > a:hover, .reports-menu-formal > li > a:focus { background: #edf5fc; color: #153f72; }
     @media (max-width: 767px) {
       .user-profile-menu {
         width: 260px !important;
