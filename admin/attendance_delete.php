@@ -1,6 +1,7 @@
 <?php
 require_once 'includes/session.php';
 require_once 'includes/notifications.php';
+require_once 'includes/audit.php';
 requireCsrf();
 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
 try {
@@ -15,6 +16,8 @@ try {
     $stmt->execute();
     if ($stmt->affected_rows && $attendanceRecord) {
         createAdminNotification($conn, 'change', 'Marcación eliminada', trim($attendanceRecord['firstname'] . ' ' . $attendanceRecord['lastname']) . ': se eliminó la asistencia del ' . date('d/m/Y', strtotime($attendanceRecord['date'])) . '.', (int) $attendanceRecord['employee_id']);
+        auditLog($conn, 'ASISTENCIA_ELIMINADA', 'Asistencia', 'attendance', (int) $id, 'Se eliminó una marcación de asistencia.');
+        systemLog($conn, 'info', 'Asistencia', 'Una marcación de asistencia fue eliminada.');
     }
     $_SESSION[$stmt->affected_rows ? 'success' : 'error'] = $stmt->affected_rows ? 'Marcación eliminada correctamente.' : 'La marcación ya no está disponible.';
     $stmt->close();

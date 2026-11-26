@@ -1,6 +1,7 @@
 <?php
 require_once 'includes/session.php';
 require_once 'includes/employee_input.php';
+require_once 'includes/audit.php';
 requireCsrf();
 try {
     $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
@@ -26,6 +27,8 @@ try {
     require_once __DIR__ . '/includes/notifications.php';
     createAdminNotification($conn, 'change', 'Datos de pasante actualizados', trim($data['firstname'] . ' ' . $data['lastname']) . ': se modificaron sus datos o su carga horaria.', (int) $id);
     syncWorkloadCompletionNotifications($conn);
+    auditLog($conn, 'PASANTE_ACTUALIZADO', 'Pasantes', 'employee', (int) $id, 'Se actualizaron los datos de un pasante.');
+    systemLog($conn, 'info', 'Pasantes', 'Se actualizaron los datos de un pasante.');
     $_SESSION['success'] = 'Pasante actualizado correctamente.';
 } catch (InvalidArgumentException $exception) { $_SESSION['error'] = $exception->getMessage(); }
 catch (mysqli_sql_exception $exception) { $_SESSION['error'] = 'No se pudo actualizar el pasante.'; }

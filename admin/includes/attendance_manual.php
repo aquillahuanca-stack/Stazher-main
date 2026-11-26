@@ -2,6 +2,7 @@
 require_once __DIR__ . '/session.php';
 require_once __DIR__ . '/attendance_hours.php';
 require_once __DIR__ . '/notifications.php';
+require_once __DIR__ . '/audit.php';
 requireCsrf();
 $transaction = false;
 try {
@@ -71,6 +72,7 @@ try {
         $stmt = $conn->prepare('INSERT INTO attendance (employee_id, date, time_in, time_out, status, status2, num_hr) VALUES (?, ?, ?, ?, ?, ?, ?)');
         $stmt->bind_param('isssiid', $employeeId, $date, $timeIn, $timeOut, $status, $status2, $hours);
         $stmt->execute();
+        $recordId = (int) $stmt->insert_id;
     }
     $stmt->close();
     $conn->commit();
@@ -78,12 +80,16 @@ try {
     $changeVerb = $editing ? 'actualizada' : 'registrada';
     createAdminNotification($conn, 'change', 'Asistencia ' . $changeVerb, trim($employee['firstname'] . ' ' . $employee['lastname']) . ' (' . $employee['employee_id'] . '): marcación del ' . date('d/m/Y', strtotime($date)) . '.', $employeeId);
     syncWorkloadCompletionNotifications($conn);
+    auditLog($conn, $editing ? 'ASISTENCIA_ACTUALIZADA' : 'ASISTENCIA_MANUAL_REGISTRADA', 'Asistencia', 'attendance', $recordId, $editing ? 'Se actualizó una marcación de asistencia.' : 'Se registró una marcación manual de asistencia.');
+    systemLog($conn, 'info', 'Asistencia', $editing ? 'Una marcación de asistencia fue actualizada.' : 'Se registró una marcación manual.');
     $_SESSION['success'] = $editing ? 'Marcación actualizada correctamente.' : 'Marcación registrada correctamente.';
 } catch (InvalidArgumentException $exception) {
     if ($transaction) { $conn->rollback(); }
+    systemLog($conn, 'warning', 'Asistencia', 'Se rechazó una operación manual de asistencia por validación.');
     $_SESSION['error'] = $exception->getMessage();
 } catch (mysqli_sql_exception $exception) {
     if ($transaction) { $conn->rollback(); }
+    systemLog($conn, 'error', 'Asistencia', 'No se pudo guardar una marcación manual.');
     $_SESSION['error'] = 'No se pudo guardar la marcación. Intente nuevamente.';
 }
 header('Location: attendance.php');

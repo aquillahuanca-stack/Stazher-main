@@ -78,7 +78,7 @@
       searching: !$('#example1').is('.areas-list-table, .catalog-list-table'),
       autoWidth: !$('#example1').hasClass('attendance-list-table'),
       paging: true,
-      order: $('#example1').hasClass('attendance-list-table') ? [[1, 'desc'], [0, 'asc']] : ($('#example1').hasClass('employee-list-table') ? [[1, 'asc']] : [[0, 'asc']]),
+      order: $('#example1').hasClass('attendance-list-table') ? [[1, 'desc'], [0, 'asc']] : ($('#example1').is('.audit-table, .system-log-table') ? [[0, 'desc']] : ($('#example1').hasClass('employee-list-table') ? [[1, 'asc']] : [[0, 'asc']])),
       dom: $('#example1').is('.employee-list-table, .attendance-list-table') ? 'rt<"row"<"col-sm-5"i><"col-sm-7"p>>' : 'lfrtip',
       language: $('#example1').hasClass('employee-list-table') ? {
         search: 'Buscar en la lista:',

@@ -1,7 +1,7 @@
 <?php
 require_once 'includes/session.php';
 require_once 'includes/notifications.php';
-require_once 'includes/notifications.php';
+require_once 'includes/audit.php';
 requireCsrf();
 $id = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, array('options' => array('min_range' => 1)));
 $transaction = false;
@@ -28,6 +28,8 @@ try {
     $conn->commit();
     $transaction = false;
     createAdminNotification($conn, 'change', 'Pasante eliminado', trim($employee['firstname'] . ' ' . $employee['lastname']) . ' fue eliminado del sistema.', (int) $id);
+    auditLog($conn, 'PASANTE_ELIMINADO', 'Pasantes', 'employee', (int) $id, 'Se eliminó un pasante sin historial de asistencia.');
+    systemLog($conn, 'info', 'Pasantes', 'Se eliminó un pasante sin historial de asistencia.');
     $_SESSION['success'] = 'Pasante eliminado correctamente.';
 } catch (InvalidArgumentException $exception) {
     if ($transaction) { $conn->rollback(); }

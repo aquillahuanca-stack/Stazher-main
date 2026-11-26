@@ -1,6 +1,7 @@
 <?php
 require_once 'includes/session.php';
 require_once 'includes/employee_input.php';
+require_once 'includes/audit.php';
 requireCsrf();
 try {
     $data = employeeInput($conn, 600);
@@ -21,6 +22,8 @@ try {
     $stmt->close();
     require_once __DIR__ . '/includes/notifications.php';
     createAdminNotification($conn, 'change', 'Nuevo pasante registrado', trim($data['firstname'] . ' ' . $data['lastname']) . ' fue registrado en el sistema.', $newEmployeeId);
+    auditLog($conn, 'PASANTE_REGISTRADO', 'Pasantes', 'employee', $newEmployeeId, 'Se registró un nuevo pasante.');
+    systemLog($conn, 'info', 'Pasantes', 'Se registró un nuevo pasante.');
     $_SESSION['success'] = 'Pasante registrado correctamente.';
 } catch (InvalidArgumentException $exception) {
     $_SESSION['error'] = $exception->getMessage();

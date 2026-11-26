@@ -2,7 +2,7 @@
 $menuPage = basename($_SERVER['PHP_SELF']);
 $menuEmployee = in_array($menuPage, array('employee.php', 'employee_detail.php'));
 $menuStudy = in_array($menuPage, array('institution.php', 'career.php', 'modality.php'));
-$menuConfiguration = $menuStudy || in_array($menuPage, array('schedule.php', 'position.php', 'area.php'));
+$menuConfiguration = $menuStudy || in_array($menuPage, array('schedule.php', 'position.php', 'area.php', 'audit.php', 'system_logs.php'));
 ?>
 <aside class="main-sidebar postal-sidebar">
   <section class="sidebar">
@@ -19,6 +19,8 @@ $menuConfiguration = $menuStudy || in_array($menuPage, array('schedule.php', 'po
           <li class="<?php echo $menuPage === 'schedule.php' ? 'active' : ''; ?>"><a href="schedule.php"><i class="fa fa-clock-o" aria-hidden="true"></i> Horarios</a></li>
           <li class="<?php echo $menuPage === 'position.php' ? 'active' : ''; ?>"><a href="position.php"><i class="fa fa-briefcase" aria-hidden="true"></i> Ãreas de trabajo</a></li>
           <li class="<?php echo $menuPage === 'area.php' ? 'active' : ''; ?>"><a href="area.php"><i class="fa fa-sitemap" aria-hidden="true"></i> Unidades organizacionales</a></li>
+          <li class="<?php echo $menuPage === 'audit.php' ? 'active' : ''; ?>"><a href="audit.php"><i class="fa fa-shield" aria-hidden="true"></i> Auditoría</a></li>
+          <li class="<?php echo $menuPage === 'system_logs.php' ? 'active' : ''; ?>"><a href="system_logs.php"><i class="fa fa-list-alt" aria-hidden="true"></i> Logs del sistema</a></li>
           <li class="treeview <?php echo $menuStudy ? 'active menu-open' : ''; ?>">
             <a href="#"><i class="fa fa-graduation-cap" aria-hidden="true"></i> <span>Casas Superiores de Estudio</span><span class="pull-right-container"><i class="fa fa-angle-left pull-right"></i></span></a>
             <ul class="treeview-menu">
