@@ -90,6 +90,7 @@
 							<div class="bootstrap-timepicker">
 								<input type="text" class="form-control timepicker" id="edit_time_out" name="edit_time_out">
 							</div>
+							<p class="help-block" style="margin-bottom:0;">Puede dejarla vacía si el pasante aún no marcó salida.</p>
 						</div>
 					</div>
 			</div>

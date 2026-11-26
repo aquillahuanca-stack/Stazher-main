@@ -40,6 +40,20 @@
       $('.attendance-code label').text('C\u00f3digo del pasante');
       $('#employee').attr('placeholder', 'Ingrese su c\u00f3digo');
 
+      // Recupera una única vez la confirmación guardada antes de la recarga.
+      try {
+        var savedNotice = sessionStorage.getItem('stazher_attendance_notice');
+        if (savedNotice) {
+          sessionStorage.removeItem('stazher_attendance_notice');
+          var notice = JSON.parse(savedNotice);
+          if (notice && notice.message) {
+            $('.alert').hide();
+            $('.alert-success').show().find('.message').text(notice.message);
+            window.setTimeout(function() { $('.alert-success').fadeOut(); }, 5000);
+          }
+        }
+      } catch (storageError) {}
+
       var dateFormat = new Intl.DateTimeFormat('es-BO', {
         timeZone: 'America/La_Paz', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
       });
@@ -91,12 +105,15 @@
               $('.message').text(response.message);
               $('#employee').val('');
               $('#attendance-status').val('');
-              // Conserva el mensaje de confirmación y después deja la pantalla lista para la siguiente marcación.
+              // Guarda el aviso para que también se muestre después de actualizar la página.
+              try {
+                sessionStorage.setItem('stazher_attendance_notice', JSON.stringify({ message: response.message }));
+              } catch (storageError) {}
               shouldReload = true;
               $('.attendance-action').prop('disabled', true);
               window.setTimeout(function() {
                 window.location.reload();
-              }, 1500);
+              }, 5000);
             }
           }
         });

@@ -11,14 +11,17 @@ try {
     $timeOut = $_POST[$editing ? 'edit_time_out' : 'time_out'] ?? null;
     $parsed = is_string($date) ? DateTimeImmutable::createFromFormat('!Y-m-d', $date) : false;
     if (!$parsed || $parsed->format('Y-m-d') !== $date || $date < '1000-01-01' || $date > date('Y-m-d')) { throw new InvalidArgumentException('Ingrese una fecha válida que no sea futura.'); }
-    foreach (array(&$timeIn, &$timeOut) as &$time) {
+    $normalizeTime = static function ($time, bool $allowEmpty = false) {
+        if ($allowEmpty && (!is_string($time) || trim($time) === '')) { return null; }
         if (!is_string($time) || !preg_match('/^(?:[0-9]|[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$/D', $time)) { throw new InvalidArgumentException('Ingrese horas válidas.'); }
         $time = str_pad($time, strpos($time, ':') === 1 ? strlen($time) + 1 : strlen($time), '0', STR_PAD_LEFT);
-        if (strlen($time) === 5) { $time .= ':00'; }
-    }
-    unset($time);
-    $hours = attendanceHours($timeIn, $timeOut);
-    if ($date === date('Y-m-d') && $timeOut > date('H:i:s')) { throw new InvalidArgumentException('No puede registrar una salida futura.'); }
+        return strlen($time) === 5 ? $time . ':00' : $time;
+    };
+    $timeIn = $normalizeTime($timeIn);
+    // En edición, una salida vacía significa que el pasante todavía no marcó salida.
+    $timeOut = $normalizeTime($timeOut, $editing);
+    $hours = $timeOut === null ? 0.0 : attendanceHours($timeIn, $timeOut);
+    if ($timeOut !== null && $date === date('Y-m-d') && $timeOut > date('H:i:s')) { throw new InvalidArgumentException('No puede registrar una salida futura.'); }
     $conn->begin_transaction();
     $transaction = true;
     if ($editing) {
@@ -52,7 +55,7 @@ try {
     $stmt->close();
     if ($duplicate) { throw new InvalidArgumentException('Ya existe una marcación del pasante para esa fecha.'); }
     $status = $employee['time_in'] && $timeIn > $employee['time_in'] ? 0 : 1;
-    $status2 = $employee['time_out'] ? ($timeOut < $employee['time_out'] ? 1 : 2) : 0;
+    $status2 = $timeOut === null ? 0 : ($employee['time_out'] ? ($timeOut < $employee['time_out'] ? 1 : 2) : 0);
     if ($editing) {
         $stmt = $conn->prepare('UPDATE attendance SET date = ?, time_in = ?, time_out = ?, status = ?, status2 = ?, num_hr = ? WHERE id = ? AND employee_id = ?');
         $stmt->bind_param('sssiidii', $date, $timeIn, $timeOut, $status, $status2, $hours, $recordId, $employeeId);
